@@ -146,6 +146,30 @@ final class SeoService
         return null;
     }
 
+    private function resolveKeywords(Model $model): ?string
+    {
+        foreach ($this->keywordsAttributeKeys($model) as $attribute) {
+            $value = $model->getAttribute($attribute);
+            if (filled($value)) {
+                return (string) $value;
+            }
+        }
+
+        return null;
+    }
+
+    private function resolveCanonicalUrl(Model $model): ?string
+    {
+        foreach ($this->canonicalUrlAttributeKeys($model) as $attribute) {
+            $value = $model->getAttribute($attribute);
+            if (filled($value)) {
+                return (string) $value;
+            }
+        }
+
+        return null;
+    }
+
     /**
      * @return list<string>
      */
@@ -176,6 +200,28 @@ final class SeoService
         return $this->normalizedAttributeKeyList(
             $this->readModelProperty($model, 'seoImageAttribute'),
             ['image'],
+        );
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function keywordsAttributeKeys(Model $model): array
+    {
+        return $this->normalizedAttributeKeyList(
+            $this->readModelProperty($model, 'seoKeywordsAttribute'),
+            ['keywords'],
+        );
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function canonicalUrlAttributeKeys(Model $model): array
+    {
+        return $this->normalizedAttributeKeyList(
+            $this->readModelProperty($model, 'seoCanonicalUrlAttribute'),
+            ['canonical_url'],
         );
     }
 
@@ -224,23 +270,6 @@ final class SeoService
         $prop->setAccessible(true);
 
         return $prop->getValue($model);
-    }
-
-    private function resolveCanonicalUrl(): ?string
-    {
-        $request = request();
-
-        if ($request !== null && $request->route() !== null) {
-            return $request->url();
-        }
-
-        $fallback = config('seo.fallback_canonical_url') ?? config('app.url');
-
-        if (! is_string($fallback) || $fallback === '') {
-            return null;
-        }
-
-        return mb_rtrim($fallback, '/');
     }
 
     /**
@@ -395,6 +424,8 @@ final class SeoService
         $title = $this->resolveTitle($model, (string) ($defaults['title'] ?? config('app.name', 'Laravel')));
         $description = $this->resolveDescription($model, (string) ($defaults['description'] ?? ''));
         $image = $this->resolveImage($model);
+        $keywords = $this->resolveKeywords($model);
+        $canonicalUrl = $this->resolveCanonicalUrl($model);
 
         $ogType = (string) ($defaults['og_type'] ?? 'website');
         $twitterCard = (string) ($defaults['twitter_card'] ?? 'summary_large_image');
@@ -404,8 +435,8 @@ final class SeoService
         return [
             'title' => $title,
             'description' => $description,
-            'keywords' => null,
-            'canonical_url' => $this->resolveCanonicalUrl(),
+            'keywords' => $keywords,
+            'canonical_url' => $canonicalUrl,
             'image' => $image,
             'is_index' => $isIndex,
             'is_follow' => $isFollow,

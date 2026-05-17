@@ -31,7 +31,11 @@ Portable polymorphic SEO meta for Eloquent models.
 
 ## Dynamic models (`Seoable`)
 
-Unchanged: attach **`Seoable`** to Eloquent models; SEO row is created on **`created`**. No sync command.
+Attach **`Seoable`** to Eloquent models; SEO row is created on **`created`**.
+
+- **`seoKeywordsAttribute`** (`string|list<string>`) -> resolves meta keywords.
+- **`seoCanonicalUrlAttribute`** (`string|list<string>`) -> resolves canonical URL.
+- Automatic request URL discovery for canonicals is **removed** to prevent admin/Livewire URL leaks. Use the model attribute to define public URLs.
 
 ## Do not
 

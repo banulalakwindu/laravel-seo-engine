@@ -73,4 +73,54 @@ class SeoServiceTest extends TestCase
         $this->assertIsArray($result);
         $this->assertArrayHasKey('title', $result);
     }
+
+    #[Test]
+    public function it_resolves_keywords_and_canonical_from_model_attributes(): void
+    {
+        $model = new class extends Model
+        {
+            protected $guarded = [];
+
+            protected string $seoKeywordsAttribute = 'meta_keywords';
+
+            protected string $seoCanonicalUrlAttribute = 'canonical_url';
+
+            public function seo()
+            {
+                return $this->morphOne(SeoMeta::class, 'model');
+            }
+        };
+
+        $model->meta_keywords = 'foo, bar';
+        $model->canonical_url = 'https://example.com/post';
+
+        $result = app(SeoService::class)->generateDefault($model);
+
+        $this->assertSame('foo, bar', $result['keywords']);
+        $this->assertSame('https://example.com/post', $result['canonical_url']);
+    }
+
+    #[Test]
+    public function it_does_not_use_request_url_for_canonical_when_route_exists(): void
+    {
+        $this->app['router']->get('/seo-test-route', fn () => 'ok');
+
+        $this->get('/seo-test-route');
+
+        $model = new class extends Model
+        {
+            protected $guarded = [];
+
+            public function seo()
+            {
+                return $this->morphOne(SeoMeta::class, 'model');
+            }
+        };
+
+        $model->title = 'Test';
+
+        $result = app(SeoService::class)->generateDefault($model);
+
+        $this->assertNull($result['canonical_url']);
+    }
 }

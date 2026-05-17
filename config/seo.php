@@ -65,11 +65,12 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Canonical URL when no HTTP request is available
+    | Canonical URL fallback
     |--------------------------------------------------------------------------
     |
-    | Used by SeoService::generateDefault() in console, queues, or tests when
-    | the current request URL cannot be resolved. Falls back to app.url.
+    | Automatic request URL discovery is disabled to prevent admin URL leaks.
+    | If the model does not provide a canonical URL via attributes, this
+    | global fallback is used.
     |
     */
     'fallback_canonical_url' => env('APP_URL', 'http://localhost'),

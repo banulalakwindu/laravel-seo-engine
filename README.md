@@ -65,7 +65,7 @@ Merged config key: **`seo`**.
 | `defaults.og_type` | Default Open Graph type (default: `website`). |
 | `defaults.twitter_card` | Default Twitter card (default: `summary_large_image`). |
 | `defaults.is_index` / `defaults.is_follow` | Default robots-friendly flags when generating a new row. |
-| `fallback_canonical_url` | Used when there is **no current HTTP route** (console, queued jobs, some tests). Defaults to `APP_URL`. |
+| `fallback_canonical_url` | Global fallback when the model provides no canonical via `$seoCanonicalUrlAttribute`. Request URL discovery is **not** used. Defaults to `APP_URL`. |
 | `pages` | Per-slug defaults for **static** routes (title, description, image, robots, OG/Twitter overrides). Never auto-discovered — you define keys explicitly. |
 | `static_page_model_type` | Value stored in `seo_meta.model_type` for static pages (default `static_page`). Env: `SEO_STATIC_PAGE_MODEL_TYPE`. |
 
@@ -102,7 +102,7 @@ Table: **`seo_meta`**
 
 The **unique** index on **`(model_type, model_id)`** still applies to **soft-deleted** rows (same as `page_contents` in page-builder). On **`created`**, **`Seoable`** uses **`withTrashed()->firstOrCreate()`** so a trashed row does not cause a duplicate-key insert; if a trashed row is found, it is **`restore()`**d (values are not overwritten by the package).
 
-**Note:** This package intentionally uses **integer `id`** and **numeric polymorphic keys** (`unsignedBigInteger` `model_id`), not ULIDs, so it matches common Laravel conventions and works with default `morphOne` maps.
+**Note:** `model_id` is a **string** column (Eloquent ids stringified or static slugs such as `home`).
 
 ---
 
@@ -134,6 +134,8 @@ The package reads this **`protected`** property via reflection so your intent st
 | **`$seoTitleAttribute`** | `string` or `list<string>` — attribute name(s); first non-empty value becomes the SEO title | `title`, then `name`, then `config('seo.defaults.title')` |
 | **`$seoDescriptionAttribute`** | `string` or `list<string>` — HTML is stripped, result limited to **160** characters | `description`, then config default |
 | **`$seoImageAttribute`** | `string` or `list<string>` — first non-empty value (URL or storage path) | `image` |
+| **`$seoKeywordsAttribute`** | `string` or `list<string>` | `keywords`, then `null` |
+| **`$seoCanonicalUrlAttribute`** | `string` or `list<string>` | `canonical_url`, then `null` |
 
 Eloquent **accessors** and casts still apply (`getAttribute` is used). Example:
 
@@ -152,7 +154,7 @@ protected array|string|null $seoImageAttribute = 'og_image_path';
 | Method | Behaviour |
 |--------|-----------|
 | `for(Model $model)` | If **`$model->seo`** exists, returns its values as a **stable array**; otherwise returns **`generateDefault($model)`** (no DB write). |
-| `generateDefault(Model $model)` | Computes title, description, and image from the model using optional **`seoTitleAttribute`**, **`seoDescriptionAttribute`**, **`seoImageAttribute`** (see below), then the same defaults as before for anything unset, `canonical_url`, and OG/Twitter from config. |
+| `generateDefault(Model $model)` | Computes title, description, image, keywords, and canonical from the model using optional **`seo*Attribute`** properties, then config defaults for anything unset and OG/Twitter from config. Does **not** use `request()->url()` for canonical. |
 | `attributesForNewRecord(Model $model)` | Same shape as `generateDefault()`, used by the trait for the initial insert. |
 
 Prefer **constructor or method injection** of `SeoService` in application code; the **`seo()`** helper and **`Seo`** facade are optional conveniences.
@@ -212,6 +214,10 @@ protected array|string|null $seoTitleAttribute = ['headline', 'name'];
 protected array|string|null $seoDescriptionAttribute = 'excerpt';
 
 protected array|string|null $seoImageAttribute = 'featured_media_url';
+
+protected array|string|null $seoKeywordsAttribute = 'meta_tags';
+
+protected array|string|null $seoCanonicalUrlAttribute = 'public_url';
 ```
 
 ---
