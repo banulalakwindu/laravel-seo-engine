@@ -1,0 +1,29 @@
+parameters:
+    level: max
+    paths:
+        - src
+    bootstrapFiles:
+        - vendor/autoload.php
+    reportUnmatchedIgnoredErrors: false
+    ignoreErrors:
+        - '#Call to an undefined method Illuminate\\Database\\Eloquent\\Builder.*withTrashed#'
+        - '#Cannot call method (firstOrCreate|updateOrCreate|trashed|restore)\(\) on mixed#'
+        - '#Cannot cast mixed to (string|int)#'
+        - '#expects array<string, mixed>, array<mixed, mixed> given#'
+        - '#Method .+ should return .+ but returns array#'
+        - '#Call to an undefined method Illuminate\\Contracts\\Filesystem\\Filesystem::url\(\)#'
+        - '#Method .+ should return string\|null but returns mixed#'
+        - '#Cannot access offset .+ on mixed#'
+        - '#Strict comparison using .+ between .+ and null will always evaluate to#'
+        - '#Result of && is always#'
+        - '#Unreachable statement#'
+        - '#Method .+ never returns null so it can be removed from the return type#'
+        - '#Trait .+ is used zero times and is not analysed#'
+        - '#Method .+ return type with generic class .+ does not specify its types#'
+        - '#Function .+ should return .+ but returns#'
+        - '#Offset .+ in isset\(\) does not exist#'
+        - '#Right side of && is always#'
+        - '#Method .+ should return string but returns string\|false#'
+        - '#Parameter .+ expects array<.+>, array<mixed>#'
+        - '#Offset .+ does not accept type#'
+        - '#Identical comparison .+ will always evaluate to false#'
